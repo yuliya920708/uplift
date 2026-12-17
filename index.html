@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>(Up)Lifted 闖關</title>
+<style>body{margin:0;font:18px/1.6 system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;background:#bfe1fb;color:#14213d;display:flex;min-height:100vh;align-items:center;justify-content:center}
+main{width:min(92vw,380px);text-align:center}h1{font-size:28px;margin:0 0 4px}p{margin:8px 0}
+input{box-sizing:border-box;width:100%;font-size:24px;padding:12px;border:3px solid #14213d;border-radius:14px;text-align:center;margin:14px 0 10px}
+button{width:100%;font-size:22px;font-weight:700;padding:12px;border:3px solid #14213d;border-radius:14px;background:#fff;box-shadow:0 5px 0 #14213d;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #14213d}#msg{min-height:1.6em;color:#b00020;font-weight:700}.s{font-size:15px;color:#3a4a6b}</style></head>
+<body><main><h1>(Up)Lifted 闖關</h1><p class="s">光復國小管樂團</p>
+<form id="f" hidden><label for="c">輸入代號</label><input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" required><button>進入</button><p id="msg" role="status" aria-live="polite"></p><p class="s">代號問助教。同一支手機只要輸入一次。</p></form>
+<div id="w"><p>載入中…</p></div><div id="no" hidden><p><b>這個瀏覽器打不開。</b></p><p>請用 <b>Safari</b> 或 <b>Chrome</b> 打開這個網址。</p><p class="s">在 LINE 裡打開的話：按右上角「⋯」→「用預設瀏覽器開啟」。</p></div></main>
+<script>
+const SALT='NGv92VFucE3FKWvo4kv6qw==',IT=150000,$=s=>document.querySelector(s);
+const go=()=>location.replace('app.html'+location.hash);
+const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('uplift-key',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const put=async v=>{const d=await idb();await new Promise(ok=>{const t=d.transaction('k','readwrite');v?t.objectStore('k').put(v,'k'):t.objectStore('k').delete('k');t.oncomplete=ok;t.onerror=ok})};
+const sw=()=>navigator.serviceWorker.controller;
+const test=async()=>{sw()&&sw().postMessage('rekey');try{const r=await fetch('check.txt?'+Date.now(),{cache:'no-store'});return r.ok&&(await r.text())==='ok'}catch(e){return false}};
+(async()=>{if(!('serviceWorker' in navigator)||!(window.crypto&&crypto.subtle)||!window.indexedDB){$('#w').hidden=true;$('#no').hidden=false;return}
+ try{await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  if(!sw())await Promise.race([new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})),new Promise(r=>setTimeout(r,3000))]);
+  if(!sw()){if(!sessionStorage.getItem('rl')){sessionStorage.setItem('rl',1);location.reload();return}throw 0}}
+ catch(e){$('#w').hidden=true;$('#no').hidden=false;return}
+ if(await test())return go();$('#w').hidden=true;$('#f').hidden=false;$('#c').focus()})();
+$('#f').onsubmit=async e=>{e.preventDefault();const b=$('#f button');b.disabled=true;$('#msg').textContent='確認中…';
+ const code=$('#c').value.replace(/\s/g,'').toLowerCase(),enc=new TextEncoder();
+ const base=await crypto.subtle.importKey('raw',enc.encode(code),'PBKDF2',false,['deriveBits']);
+ const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:Uint8Array.from(atob(SALT),c=>c.charCodeAt(0)),iterations:IT,hash:'SHA-256'},base,256);
+ await put(new Uint8Array(bits));if(await test())return go();await put(null);sw()&&sw().postMessage('rekey');
+ $('#msg').textContent='代號不對，再試一次。';b.disabled=false;$('#c').select()};
+</script></body></html>
