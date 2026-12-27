@@ -8,6 +8,8 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #14213d}#msg{min-heig
 <form id="f" hidden><label for="c">輸入代號</label><input id="c" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text" required><button>進入</button><p id="msg" role="status" aria-live="polite"></p><p class="s">代號問助教。同一支手機只要輸入一次。</p></form>
 <div id="w"><p>載入中…</p></div><div id="no" hidden><p><b>這個瀏覽器打不開。</b></p><p>請用 <b>Safari</b> 或 <b>Chrome</b> 打開這個網址。</p><p class="s">在 LINE 裡打開的話：按右上角「⋯」→「用預設瀏覽器開啟」。</p></div></main>
 <script>
+/* 12/27 在 LINE 內建瀏覽器打開：加 openExternalBrowser=1 重新導向，LINE 會改用手機的預設瀏覽器開（service worker 在 LINE 裡可能不能用） */
+if(/ Line\//i.test(navigator.userAgent)&&!/openExternalBrowser=1/.test(location.search))location.replace(location.pathname+(location.search?location.search+'&':'?')+'openExternalBrowser=1'+location.hash);
 const SALT='NGv92VFucE3FKWvo4kv6qw==',IT=150000,$=s=>document.querySelector(s);
 const go=()=>location.replace('app.html'+location.hash);
 const idb=()=>new Promise((ok,no)=>{const r=indexedDB.open('uplift-key',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
